@@ -381,7 +381,7 @@ class RacunType
      * @param \Nticaric\Fiskalizacija\Generators\PorezType[] $pdv
      * @return self
      */
-    public function setPdv(array $pdv = null)
+    public function setPdv(?array $pdv = null)
     {
         $this->pdv = $pdv;
         return $this;
@@ -447,7 +447,7 @@ class RacunType
      * @param \Nticaric\Fiskalizacija\Generators\PorezType[] $pnp
      * @return self
      */
-    public function setPnp(array $pnp = null)
+    public function setPnp(?array $pnp = null)
     {
         $this->pnp = $pnp;
         return $this;
@@ -523,7 +523,7 @@ class RacunType
      * @param \Nticaric\Fiskalizacija\Generators\PorezOstaloType[] $ostaliPor
      * @return self
      */
-    public function setOstaliPor(array $ostaliPor = null)
+    public function setOstaliPor(?array $ostaliPor = null)
     {
         $this->ostaliPor = $ostaliPor;
         return $this;
@@ -673,7 +673,7 @@ class RacunType
      * @param \Nticaric\Fiskalizacija\Generators\NaknadaType[] $naknade
      * @return self
      */
-    public function setNaknade(array $naknade = null)
+    public function setNaknade(?array $naknade = null)
     {
         $this->naknade = $naknade;
         return $this;
@@ -891,7 +891,15 @@ class RacunType
 
         $zastKodSignature = null;
 
-        if (!openssl_sign($medjurezultat, $zastKodSignature, $pkey, OPENSSL_ALGO_SHA1)) {
+        // Za račune izdane od 01.01.2027. potpisuje se metodom RSA-SHA256, a za ranije metodom RSA-SHA1.
+        // Odlučuje datum izdavanja računa, a ne trenutno vrijeme, pa se kod izdanog računa može ponovno izračunati.
+        $algoritam = OPENSSL_ALGO_SHA1;
+
+        if (is_string($dt) && preg_match('/^\d{2}\.\d{2}\.(\d{4})/', $dt, $datum) && (int) $datum[1] >= 2027) {
+            $algoritam = OPENSSL_ALGO_SHA256;
+        }
+
+        if (!openssl_sign($medjurezultat, $zastKodSignature, $pkey, $algoritam)) {
             throw new \Exception('Error creating security code');
         }
 

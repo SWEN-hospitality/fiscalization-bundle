@@ -32,6 +32,11 @@ class ProvjeraZahtjevAType
      */
     private $signature = null;
 
+    public function __construct()
+    {
+        $this->setId(uniqid());
+    }
+
     /**
      * Gets as id
      *
